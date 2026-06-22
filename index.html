@@ -1,1 +1,170 @@
-<!doctype html><html xmlns="http://www.w3.org/1999/xhtml"><head><title>Keynote</title><meta name="viewport" content="initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,width=device-width"/><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/></head><body id="body" bgcolor="black"><div id="stageArea"><div id="stage" class="stage"></div><div id="hyperlinkPlane" class="stage"></div></div><div id="slideshowNavigator"></div><div id="slideNumberControl"></div><div id="slideNumberDisplay"></div><div id="helpPlacard"></div><div id="waitingIndicator"><div id="waitingSpinner"></div></div><script src="assets/player/main.js"></script></body></html>
+<!doctype html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>Keynote</title>
+<meta name="viewport" content="initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,width=device-width"/>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+<style>
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+#panoramaSlideControls {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+}
+
+.panorama-slide-button {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.48);
+  color: #fff;
+  cursor: pointer;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 40px;
+  line-height: 1;
+  pointer-events: auto;
+  transform: translateY(-50%);
+  transition: background 160ms ease, opacity 160ms ease, transform 160ms ease;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.panorama-slide-button:hover {
+  background: rgba(0, 0, 0, 0.68);
+  transform: translateY(-50%) scale(1.04);
+}
+
+.panorama-slide-button:active {
+  transform: translateY(-50%) scale(0.98);
+}
+
+.panorama-slide-button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.panorama-slide-button[data-direction="previous"] {
+  left: 18px;
+}
+
+.panorama-slide-button[data-direction="next"] {
+  right: 18px;
+}
+
+@media (max-width: 720px) {
+  .panorama-slide-button {
+    width: 46px;
+    height: 46px;
+    font-size: 34px;
+  }
+
+  .panorama-slide-button[data-direction="previous"] {
+    left: 10px;
+  }
+
+  .panorama-slide-button[data-direction="next"] {
+    right: 10px;
+  }
+}
+</style>
+</head>
+<body id="body" bgcolor="black">
+<div id="stageArea"><div id="stage" class="stage"></div><div id="hyperlinkPlane" class="stage"></div></div>
+<div id="slideshowNavigator"></div>
+<div id="slideNumberControl"></div>
+<div id="slideNumberDisplay"></div>
+<div id="helpPlacard"></div>
+<div id="waitingIndicator"><div id="waitingSpinner"></div></div>
+<div id="panoramaSlideControls" aria-label="Controles dos slides">
+  <button class="panorama-slide-button" data-direction="previous" id="panoramaPreviousSlide" type="button" title="Slide anterior" aria-label="Slide anterior">&#8249;</button>
+  <button class="panorama-slide-button" data-direction="next" id="panoramaNextSlide" type="button" title="Proximo slide" aria-label="Proximo slide">&#8250;</button>
+</div>
+<script src="assets/player/main.js"></script>
+<script>
+(function () {
+  var previousSlideKey = { key: "PageUp", code: "PageUp", keyCode: 33, shiftKey: false };
+  var nextSlideKey = { key: "PageDown", code: "PageDown", keyCode: 34, shiftKey: true };
+  var controls = document.getElementById("panoramaSlideControls");
+
+  function defineEventValue(event, name, value) {
+    try {
+      Object.defineProperty(event, name, {
+        configurable: true,
+        get: function () {
+          return value;
+        }
+      });
+    } catch (error) {
+      try {
+        event[name] = value;
+      } catch (assignmentError) {}
+    }
+  }
+
+  function sendNavigationKey(settings) {
+    var event;
+
+    try {
+      event = new KeyboardEvent("keydown", {
+        bubbles: true,
+        cancelable: true,
+        key: settings.key,
+        code: settings.code,
+        shiftKey: settings.shiftKey
+      });
+    } catch (error) {
+      event = document.createEvent("Event");
+      event.initEvent("keydown", true, true);
+    }
+
+    defineEventValue(event, "charCode", 0);
+    defineEventValue(event, "keyCode", settings.keyCode);
+    defineEventValue(event, "which", settings.keyCode);
+    defineEventValue(event, "shiftKey", settings.shiftKey);
+    defineEventValue(event, "altKey", false);
+    defineEventValue(event, "ctrlKey", false);
+    defineEventValue(event, "metaKey", false);
+
+    document.dispatchEvent(event);
+  }
+
+  function stopPlayerClick(event) {
+    event.stopPropagation();
+  }
+
+  function bindButton(id, settings) {
+    var button = document.getElementById(id);
+    if (!button) return;
+
+    button.addEventListener("click", function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      sendNavigationKey(settings);
+    });
+  }
+
+  if (controls) {
+    ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchend"].forEach(function (eventName) {
+      controls.addEventListener(eventName, stopPlayerClick);
+    });
+  }
+
+  bindButton("panoramaPreviousSlide", previousSlideKey);
+  bindButton("panoramaNextSlide", nextSlideKey);
+})();
+</script>
+</body>
+</html>
